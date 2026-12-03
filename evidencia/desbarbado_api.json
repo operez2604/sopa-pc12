@@ -1,0 +1,11 @@
+{
+  "verdict": "DEFECTO",
+  "category": "Mal desbarbado",
+  "confidence": 0.910679352383564,
+  "mode": "a",
+  "image_size": [
+    600,
+    800
+  ],
+  "inference_ms": 65.196
+}
