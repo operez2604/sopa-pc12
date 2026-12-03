@@ -1,0 +1,25 @@
+name: Importar paquete PC12
+on:
+  push:
+    branches: [importar-pc12]
+permissions:
+  contents: write
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar e importar los archivos del equipo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          asset=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '[.[] | .assets[] | select(.name=="SOPA_PC12_GitHub.bundle")][0].id')
+          test -n "$asset"
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$asset" > "$RUNNER_TEMP/sopa.bundle"
+          git fetch "$RUNNER_TEMP/sopa.bundle" refs/heads/main
+          test "$(git rev-parse FETCH_HEAD^{tree})" = 466dda279e162552faf37b0917b799b6c6619352
+          git read-tree FETCH_HEAD
+          git restore --source=HEAD --staged -- .github/workflows
+          git -c user.name=SOPA -c user.email=actions@users.noreply.github.com commit -m 'Verificar los archivos del modelo supervisado'
+          git push origin HEAD:refs/heads/importar-pc12
