@@ -1,0 +1,14 @@
+{
+  "method": "ResNet18 + clasificador supervisado",
+  "classes": [
+    "Abolladura",
+    "Buenos",
+    "Desfase",
+    "Mal desbarbado"
+  ],
+  "mode": "a",
+  "dataset": "d620b92c667db837cf5300111df85d66ace8014d5fe64a5241e2d144490c9fcd",
+  "code": "669ae8254a473dc84835166524d7672d95331c9d7ae2ab3ada84c3a6334e4027",
+  "C": 1,
+  "version": "PC12-SUP-73f9e25ad0"
+}

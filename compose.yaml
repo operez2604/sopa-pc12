@@ -1,0 +1,14 @@
+services:
+  pc12:
+    build:
+      context: .
+      args:
+        DEEP: ${DEEP:-1}
+    env_file: .env
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - inspections:/app/state
+      - ./models:/app/models:ro
+volumes:
+  inspections:

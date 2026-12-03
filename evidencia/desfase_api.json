@@ -1,0 +1,11 @@
+{
+  "verdict": "DEFECTO",
+  "category": "Desfase",
+  "confidence": 0.9999913907866123,
+  "mode": "a",
+  "image_size": [
+    600,
+    800
+  ],
+  "inference_ms": 74.154
+}

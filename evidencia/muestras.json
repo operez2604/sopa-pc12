@@ -1,0 +1,27 @@
+{
+  "buenos": {
+    "image": "data/images/fd6a7210c5641abd.jpg",
+    "real": "Buenos",
+    "predicted": "Buenos"
+  },
+  "abolladura": {
+    "image": "data/images/fbd17af1cbe57d94.jpg",
+    "real": "Abolladura",
+    "predicted": "Abolladura"
+  },
+  "desfase": {
+    "image": "data/images/a5f3494e723efe70.jpg",
+    "real": "Desfase",
+    "predicted": "Desfase"
+  },
+  "desbarbado": {
+    "image": "data/images/c9d4abc4b4bd9ba3.jpg",
+    "real": "Mal desbarbado",
+    "predicted": "Mal desbarbado"
+  },
+  "error_desfase": {
+    "image": "data/images/cd91d2f78ce97820.jpg",
+    "real": "Desfase",
+    "predicted": "Mal desbarbado"
+  }
+}

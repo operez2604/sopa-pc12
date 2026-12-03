@@ -1,0 +1,11 @@
+{
+  "verdict": "OK",
+  "category": "Buenos",
+  "confidence": 0.9999233798706615,
+  "mode": "a",
+  "image_size": [
+    600,
+    800
+  ],
+  "inference_ms": 53.75
+}

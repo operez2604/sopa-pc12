@@ -1,0 +1,109 @@
+{
+  "classes": [
+    "Abolladura",
+    "Buenos",
+    "Desfase",
+    "Mal desbarbado"
+  ],
+  "counts": {
+    "val": {
+      "Abolladura": 31,
+      "Buenos": 10,
+      "Desfase": 4,
+      "Mal desbarbado": 7
+    },
+    "train": {
+      "Abolladura": 94,
+      "Buenos": 30,
+      "Desfase": 8,
+      "Mal desbarbado": 16
+    },
+    "test": {
+      "Abolladura": 31,
+      "Buenos": 9,
+      "Desfase": 4,
+      "Mal desbarbado": 8
+    }
+  },
+  "validation": {
+    "0.001": 0.6912878787878788,
+    "0.01": 0.7923160173160173,
+    "0.1": 0.8048329779673062,
+    "1": 0.8572139303482587
+  },
+  "confusion": [
+    [
+      31,
+      0,
+      0,
+      0
+    ],
+    [
+      3,
+      6,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      8
+    ]
+  ],
+  "report": {
+    "Abolladura": {
+      "precision": 0.9117647058823529,
+      "recall": 1.0,
+      "f1-score": 0.9538461538461539,
+      "support": 31.0
+    },
+    "Buenos": {
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "f1-score": 0.8,
+      "support": 9.0
+    },
+    "Desfase": {
+      "precision": 1.0,
+      "recall": 0.25,
+      "f1-score": 0.4,
+      "support": 4.0
+    },
+    "Mal desbarbado": {
+      "precision": 0.7272727272727273,
+      "recall": 1.0,
+      "f1-score": 0.8421052631578947,
+      "support": 8.0
+    },
+    "accuracy": 0.8846153846153846,
+    "macro avg": {
+      "precision": 0.90975935828877,
+      "recall": 0.7291666666666666,
+      "f1-score": 0.7489878542510121,
+      "support": 52.0
+    },
+    "weighted avg": {
+      "precision": 0.905440148087207,
+      "recall": 0.8846153846153846,
+      "f1-score": 0.8674244783556525,
+      "support": 52.0
+    }
+  },
+  "binary": [
+    [
+      6,
+      3
+    ],
+    [
+      0,
+      43
+    ]
+  ]
+}
