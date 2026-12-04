@@ -10,7 +10,7 @@
 
 El túnel HTTPS de ngrok conecta el visor con el contenedor de evaluación. El equipo anfitrión, Docker y ngrok deben permanecer activos durante la evaluación. Si ngrok muestra un aviso en la primera visita, pulsa **Visit Site** para continuar.
 
-Al abrir el visor, inicia sesión con las credenciales de evaluación entregadas por separado. Elige primero la muestra «Buenos» y luego «Abolladura». Pulsa «Inspeccionar» para comprobar los veredictos en modo B. La segunda muestra permite revisar la caja. El visor permite confirmar o corregir ambos casos y revisar el historial.
+Al abrir el visor, inicia sesión con las credenciales de evaluación entregadas por separado. En «Demostración y pruebas», elige primero la muestra «Buenos» y luego «Abolladura». Para probar el respaldo automático, carga una foto desde «Mesa de inspección». Pulsa «Inspeccionar» para comprobar los veredictos en modo B. La segunda muestra permite revisar la caja. El visor permite confirmar o corregir ambos casos y revisar el historial.
 
 Para comprobar la API, ejecuta estos comandos desde la raíz del repositorio. Curl pedirá la contraseña en las llamadas autenticadas.
 
@@ -70,3 +70,15 @@ La mesa abre sin fotografías y usa el modo B. Cargue una imagen o capture una f
 **Demostración y pruebas** incluye las muestras y el modo C experimental. Las solicitudes con `scope=demostracion` para `/predict`, `/history` y `/review/{key}` usan una base SQLite separada. Las solicitudes existentes sin ese parámetro conservan la base operativa y el mismo contrato. La práctica de **Capacitación** usa fotografías verificadas y respuestas de referencia declaradas como simulación, sin llamadas de inferencia ni registros. Los sonidos se activan desde el encabezado. La narración solo aparece cuando el navegador ofrece una voz local en español.
 
 Para probar esta rama sin sustituir el servicio de evaluación, inicie una instancia con un proyecto Compose, un puerto y credenciales de prueba separados. Por ejemplo, defina `SOPA_PORT=18772` en su entorno local y ejecute `docker compose -p pc12-experiencia-operador up --build -d`. Abra [el visor de revisión](http://127.0.0.1:18772).
+
+### Respaldo automático de la mesa de inspección
+
+La modalidad principal sigue siendo **B (ResNet-18 + Grad-CAM)**. La mesa llama a `POST /predict/auto` y conserva todo resultado válido de B. Solo ante un fallo de segmentación u orientación de la cacha intenta el modo **C experimental**. El historial identifica el método y el motivo del respaldo. El inspector debe confirmar o corregir el resultado, y si C indica DEFECTO sin región localizada, el visor solicita revisar toda la pieza. Las llamadas explícitas a `/predict?mode=b` y `/predict?mode=c` mantienen su comportamiento. La consulta `/history?include_method=true` incluye los metadatos del método.
+
+| Estrategia | Cobertura | Sensibilidad | Especificidad | Exactitud | FP | FN | Alertas correctas con / sin caja |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| B | 224/252 | 80,23 % | 93,62 % | 83,04 % | 3 | 35 | 142 / 0 |
+| C | 252/252 | 99,51 % | 81,63 % | 96,03 % | 9 | 1 | 166 / 36 |
+| B con respaldo de C | 252/252 | 82,76 % | 89,80 % | 84,13 % | 5 | 35 | 142 / 26 |
+
+Se evaluaron 252 fotos etiquetadas de la colección de diciembre, con sus copias de trabajo a resolución original y los pesos vigentes. La tabla mezcla entrenamiento, validación y prueba. Las tasas usan solo las fotos con veredicto. Presencia de caja significa que el modelo señaló una región; su precisión espacial queda por validar. C resolvió 28 abstenciones de B, con 26 alertas correctas y 2 falsas, todas sin caja. En la reserva común de prueba, de 35 fotos etiquetadas como defectuosas, B emitió 34 veredictos y acertó 26. El respaldo emitió 35 y acertó 27. Esa reserva carece de fotos buenas para estimar especificidad.
