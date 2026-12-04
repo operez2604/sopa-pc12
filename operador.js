@@ -87,10 +87,12 @@ function renderResult() {
   if (result?.review) {
     el('hint').textContent = result.review === verdict ? 'Resultado confirmado.' : 'Corrección registrada: ' + result.review + '.';
   } else if (result) {
-    const region = result.detections.length ? 'Revise la región marcada en la imagen.' : 'Revise la pieza.';
-    el('hint').textContent = context() === 'demostracion' && result.category
-      ? 'Clase estimada: ' + result.category + '. ' + region
-      : region;
+    const region = result.detections.length ? 'Revise la región marcada en la imagen.'
+      : verdict === 'DEFECTO' && result.mode === 'c' ? 'Posible defecto identificado. Revise la pieza completa.'
+      : 'Revise la pieza.';
+    const method = result.method === 'c_respaldo' ? 'Resultado obtenido mediante análisis alternativo. Verifique la pieza. '
+      : context() === 'demostracion' && result.category ? 'Clase estimada: ' + result.category + '. ' : '';
+    el('hint').textContent = method + region;
   } else {
     el('hint').textContent = !state.file ? initialMessage + '.'
       : !authorization ? 'Acceda para inspeccionar la imagen.'
@@ -207,22 +209,23 @@ async function refreshHistory() {
   const demo = context() === 'demostracion';
   const body = el('history');
   el('history-title').textContent = demo ? 'Historial de demostración' : 'Historial de inspección';
-  el('history-mode').hidden = !demo;
   body.replaceChildren();
-  const [rows] = authorization ? await api(route('/history')) : [[]];
+  const [rows] = authorization ? await api(route('/history', { include_method: 'true' })) : [[]];
   for (const record of rows) {
     const row = body.insertRow();
     cell(row, new Date(record.timestamp).toLocaleString('es-SV'));
     cell(row, record.id.slice(0, 8)).title = record.id;
     cell(row, record.verdict, true);
-    if (demo) cell(row, 'Modo ' + record.mode.toUpperCase() + (record.category ? ' · ' + record.category : ''));
+    const method = record.metodo === 'c_respaldo' ? 'C (respaldo)' : record.mode?.toUpperCase() || '—';
+    const methodCell = cell(row, demo && record.category ? method + ' · ' + record.category : method);
+    if (record.motivo_respaldo === 'segmentacion_orientacion_b') methodCell.title = 'B no pudo segmentar u orientar la cacha';
     cell(row, record.qa || 'Pendiente', Boolean(record.qa));
     cell(row, !record.qa ? 'Pendiente' : record.qa === record.verdict ? 'Confirmación' : 'Corrección');
     cell(row, record.inference_ms.toFixed(1) + ' ms');
   }
   if (!rows.length) {
     const message = cell(body.insertRow(), authorization ? 'La primera inspección aparecerá aquí.' : 'Acceda para consultar las inspecciones guardadas.');
-    message.colSpan = demo ? 7 : 6;
+    message.colSpan = 7;
     message.className = 'blank';
   }
 }
@@ -288,7 +291,8 @@ el('run').onclick = () => task(async () => {
   data.append('file', state.file);
   let result, headers;
   try {
-    [result, headers] = await api(route('/predict', { mode: mode() }), { method: 'POST', body: data });
+    const endpoint = context() === 'demostracion' ? route('/predict', { mode: mode() }) : '/predict/auto';
+    [result, headers] = await api(endpoint, { method: 'POST', body: data });
   } catch (error) {
     throw Error(analysisError + ' ' + error.message);
   }
@@ -296,6 +300,7 @@ el('run').onclick = () => task(async () => {
     ...result,
     id: headers.get('X-Inspection-ID'),
     category: headers.get('X-Predicted-Category'),
+    method: headers.get('X-Inspection-Method'),
   };
   renderInspection();
   showNotice('Inspección completada');

@@ -19,7 +19,7 @@ from typing import Literal
 
 from vision import Inspector
 from mode_c import predict as predict_c
-from pc12_api import predict as predict_b
+from pc12_api import CaptureNeedsReview, predict as predict_b
 
 Mode = Literal['b','c']
 Scope = Literal['operacion','demostracion']
@@ -106,29 +106,28 @@ def read_image(file):
     return data,image
 
 
-@app.post('/predict', dependencies=[Depends(auth)])
-def predict(file: UploadFile = File(...), mode: Mode = DEFAULT_MODE, scope: Scope = 'operacion'):
-    started=time.perf_counter()
-    data,image=read_image(file)
+def infer(data, image, mode):
     if mode=='c' and model is None:
         raise HTTPException(503,'Falta activar un modelo entrenado con piezas confirmadas')
     if mode=='b':
         mode_config=info('b')
         if not mode_config['ready']:
             raise HTTPException(503,'Falta el modelo del modo B')
-    try:
-        if mode=='b':
-            result,category=predict_b(data),None
-            version,dataset,code=mode_config['version'],None,None
-        else:
-            result,category=predict_c(model,image)
-            version,dataset,code=(model.config[k] for k in ('version','dataset','code'))
-    except ValueError as exc:
-        raise HTTPException(422,str(exc)) from exc
+        return predict_b(data), None, mode_config['version'], None, None
+    result,category=predict_c(model,image)
+    return result, category, model.config['version'], model.config['dataset'], model.config['code']
+
+
+def register_prediction(inference, data, started, scope, *, method=None, reason=None):
+    result, category, version, dataset, code = inference
     result['inference_ms']=round((time.perf_counter()-started)*1000,3)
     key=uuid.uuid4().hex
     record=dict(id=key,timestamp=now(),estacion='PC12',sha256=hashlib.sha256(data).hexdigest(),
                 version=version,dataset=dataset,code=code,category=category,roi=None,**result)
+    if method:
+        record['metodo']=method
+    if reason:
+        record['motivo_respaldo']=reason
     with closing(connect(scope)) as db:
         db.execute('INSERT INTO inspections VALUES (?,?,NULL)',(key,json.dumps(record)))
         db.commit()
@@ -136,7 +135,42 @@ def predict(file: UploadFile = File(...), mode: Mode = DEFAULT_MODE, scope: Scop
     headers={'X-Inspection-ID':key}
     if category:
         headers['X-Predicted-Category']=category
+    if method:
+        headers['X-Inspection-Method']=method
     return JSONResponse(result,headers=headers)
+
+
+@app.post('/predict', dependencies=[Depends(auth)])
+def predict(file: UploadFile = File(...), mode: Mode = DEFAULT_MODE, scope: Scope = 'operacion'):
+    started=time.perf_counter()
+    data,image=read_image(file)
+    try:
+        inference = infer(data, image, mode)
+    except ValueError as exc:
+        raise HTTPException(422,str(exc)) from exc
+    return register_prediction(inference, data, started, scope)
+
+
+@app.post('/predict/auto', dependencies=[Depends(auth)])
+def predict_auto(file: UploadFile = File(...)):
+    started=time.perf_counter()
+    data,image=read_image(file)
+    try:
+        inference = infer(data, image, 'b')
+    except CaptureNeedsReview:
+        try:
+            fallback = infer(data, image, 'c')
+        except ValueError as exc:
+            raise HTTPException(422, 'Ningún método pudo analizar la pieza. Repita la captura o solicite una revisión manual. ' + str(exc)) from exc
+        except HTTPException as exc:
+            if exc.status_code != 503:
+                raise
+            raise HTTPException(503, 'El análisis de respaldo no está disponible. Repita la captura o solicite una revisión manual.') from exc
+        return register_prediction(fallback, data, started, 'operacion',
+                                   method='c_respaldo', reason='segmentacion_orientacion_b')
+    except ValueError as exc:
+        raise HTTPException(422,str(exc)) from exc
+    return register_prediction(inference, data, started, 'operacion', method='b')
 
 
 class Review(BaseModel):
@@ -144,10 +178,15 @@ class Review(BaseModel):
 
 
 @app.get('/history', dependencies=[Depends(auth)])
-def history(scope: Scope = 'operacion'):
+def history(scope: Scope = 'operacion', include_method: bool = False):
     with closing(connect(scope)) as db:
-        return [dict(**json.loads(payload),qa=qa) for payload,qa in db.execute(
+        rows = [dict(**json.loads(payload), qa=qa) for payload, qa in db.execute(
             'SELECT payload,qa FROM inspections ORDER BY rowid DESC LIMIT 100')]
+    if not include_method:
+        for row in rows:
+            row.pop('metodo', None)
+            row.pop('motivo_respaldo', None)
+    return rows
 
 
 @app.put('/review/{key}', dependencies=[Depends(auth)])
