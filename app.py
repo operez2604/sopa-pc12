@@ -18,6 +18,13 @@ from pydantic import BaseModel
 from typing import Literal
 
 from vision import Inspector
+from mode_c import predict as predict_c
+from pc12_api import predict as predict_b
+
+Mode = Literal['b','c']
+DEFAULT_MODE=os.getenv('SOPA_MODE','b')
+if DEFAULT_MODE not in ('b','c'):
+    raise ValueError('SOPA_MODE debe ser b o c')
 
 app = FastAPI(title='SOPA · Inspección visual PC12')
 basic = HTTPBasic()
@@ -64,10 +71,17 @@ def health():
 
 
 @app.get('/info', dependencies=[Depends(auth)])
-def info():
+def info(mode: Mode = DEFAULT_MODE):
     cfg = model.config if model else {}
-    return dict(equipo='SOPA',estacion='PC12',version=cfg.get('version'),mode=cfg.get('mode'),
-                modelo=cfg.get('method'),timestamp=now(),ready=model is not None)
+    if mode=='b':
+        config=Path(__file__).with_name('pc12_api')/'config.json'
+        cfg=json.loads(config.read_text(encoding='utf-8'))
+        ready=all(config.with_name(name).is_file() for name in ('encoder.pt','head.npz'))
+    else:
+        ready=model is not None
+    return dict(equipo='SOPA',estacion='PC12',version=cfg.get('version'),mode=mode,
+                modelo=cfg.get('model',cfg.get('method')),timestamp=now(),ready=ready,
+                modos=['b','c'],experimental=True)
 
 
 def read_image(file):
@@ -85,25 +99,36 @@ def read_image(file):
 
 
 @app.post('/predict', dependencies=[Depends(auth)])
-def predict(file: UploadFile = File(...)):
-    data,image=read_image(file)
-    if model is None:
-        raise HTTPException(503,'Falta activar un modelo entrenado con piezas confirmadas')
+def predict(file: UploadFile = File(...), mode: Mode = DEFAULT_MODE):
     started=time.perf_counter()
+    data,image=read_image(file)
+    if mode=='c' and model is None:
+        raise HTTPException(503,'Falta activar un modelo entrenado con piezas confirmadas')
+    if mode=='b':
+        mode_config=info('b')
+        if not mode_config['ready']:
+            raise HTTPException(503,'Falta el modelo del modo B')
     try:
-        result=model.predict(image)
+        if mode=='b':
+            result,category=predict_b(data),None
+            version,dataset,code=mode_config['version'],None,None
+        else:
+            result,category=predict_c(model,image)
+            version,dataset,code=(model.config[k] for k in ('version','dataset','code'))
     except ValueError as exc:
         raise HTTPException(422,str(exc)) from exc
     result['inference_ms']=round((time.perf_counter()-started)*1000,3)
     key=uuid.uuid4().hex
     record=dict(id=key,timestamp=now(),estacion='PC12',sha256=hashlib.sha256(data).hexdigest(),
-                version=model.config['version'],dataset=model.config['dataset'],code=model.config['code'],
-                roi=None,**result)
+                version=version,dataset=dataset,code=code,category=category,roi=None,**result)
     with closing(connect()) as db:
         db.execute('INSERT INTO inspections VALUES (?,?,NULL)',(key,json.dumps(record)))
         db.commit()
     from fastapi.responses import JSONResponse
-    return JSONResponse(result,headers={'X-Inspection-ID':key})
+    headers={'X-Inspection-ID':key}
+    if category:
+        headers['X-Predicted-Category']=category
+    return JSONResponse(result,headers=headers)
 
 
 class Review(BaseModel):

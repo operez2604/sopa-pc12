@@ -1,12 +1,12 @@
 services:
   pc12:
-    build:
-      context: .
-      args:
-        DEEP: ${DEEP:-1}
-    env_file: .env
+    build: .
+    environment:
+      SOPA_USER: ${SOPA_USER:?Define SOPA_USER en .env}
+      SOPA_PASSWORD: ${SOPA_PASSWORD:?Define SOPA_PASSWORD en .env}
+      SOPA_MODE: ${SOPA_MODE:-b}
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${SOPA_PORT:-8000}:8000"
     volumes:
       - inspections:/app/state
       - ./models:/app/models:ro

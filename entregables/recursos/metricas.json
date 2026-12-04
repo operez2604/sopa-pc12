@@ -1,0 +1,179 @@
+{
+  "A": {
+    "roles": {
+      "train": [
+        "angular_bueno",
+        "metal_temprano"
+      ],
+      "cal": [
+        "redondeada"
+      ],
+      "test": [
+        "angular_abolladura",
+        "metal_tardio",
+        "perfil_intercalado"
+      ]
+    },
+    "train_n": 78,
+    "train_clases": {
+      "OK": 43,
+      "DEFECTO": 35
+    },
+    "normal_bancos": {
+      "angular": 32,
+      "metal": 9
+    },
+    "cal_normales": 3,
+    "umbrales": {
+      "angular": 21.604153060913085,
+      "metal": 23.57047462463379
+    },
+    "test_n": 148,
+    "test_procesadas": 138,
+    "compatibles": 73,
+    "patchcore": {
+      "n": 138,
+      "matriz": [
+        [
+          0,
+          0
+        ],
+        [
+          119,
+          19
+        ]
+      ],
+      "accuracy": 0.13768115942028986,
+      "precision": 1.0,
+      "recall": 0.13768115942028986,
+      "f1": 0.24203821656050956,
+      "ambas_clases": false
+    },
+    "resnet": {
+      "n": 138,
+      "matriz": [
+        [
+          0,
+          0
+        ],
+        [
+          36,
+          102
+        ]
+      ],
+      "accuracy": 0.7391304347826086,
+      "precision": 1.0,
+      "recall": 0.7391304347826086,
+      "f1": 0.85,
+      "ambas_clases": false
+    },
+    "patchcore_compatible": {
+      "n": 73,
+      "matriz": [
+        [
+          0,
+          0
+        ],
+        [
+          72,
+          1
+        ]
+      ],
+      "accuracy": 0.0136986301369863,
+      "precision": 1.0,
+      "recall": 0.0136986301369863,
+      "f1": 0.02702702702702703,
+      "ambas_clases": false
+    },
+    "resnet_compatible": {
+      "n": 73,
+      "matriz": [
+        [
+          0,
+          0
+        ],
+        [
+          8,
+          65
+        ]
+      ],
+      "accuracy": 0.8904109589041096,
+      "precision": 1.0,
+      "recall": 0.8904109589041096,
+      "f1": 0.9420289855072463,
+      "ambas_clases": false
+    }
+  },
+  "B": {
+    "roles": {
+      "train": [
+        "angular_abolladura",
+        "angular_bueno",
+        "metal_tardio"
+      ],
+      "cal": [
+        "metal_temprano"
+      ],
+      "test": [
+        "redondeada"
+      ]
+    },
+    "train_n": 150,
+    "train_clases": {
+      "OK": 32,
+      "DEFECTO": 118
+    },
+    "normal_bancos": {
+      "angular": 32
+    },
+    "cal_normales": 9,
+    "umbrales": {
+      "angular": 23.50607376098633
+    },
+    "test_n": 24,
+    "test_procesadas": 7,
+    "compatibles": 0,
+    "patchcore": {
+      "n": 7,
+      "matriz": [
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "accuracy": 0.42857142857142855,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "ambas_clases": true
+    },
+    "resnet": {
+      "n": 7,
+      "matriz": [
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "accuracy": 0.5714285714285714,
+      "precision": 0.5714285714285714,
+      "recall": 1.0,
+      "f1": 0.7272727272727273,
+      "ambas_clases": true
+    },
+    "patchcore_compatible": {
+      "n": 0
+    },
+    "resnet_compatible": {
+      "n": 0
+    }
+  }
+}

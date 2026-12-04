@@ -1,0 +1,10 @@
+{
+  "station": "PC12",
+  "model": "ResNet-18 + Grad-CAM",
+  "version": "pc12-b-1",
+  "mode": "b",
+  "input_side": 240,
+  "threshold": 0.5,
+  "cpu_threads": 4,
+  "segmentation_seed": 12
+}

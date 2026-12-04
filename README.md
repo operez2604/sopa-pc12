@@ -1,41 +1,64 @@
-# SOPA · Clasificación supervisada PC12
-El modelo incluido clasifica una imagen completa en Buenos, Abolladura, Desfase o Mal desbarbado. La interfaz conserva la decisión del inspector separada del resultado original. Las fechas del historial se muestran en hora local. Las inspecciones de versiones anteriores aparecen sin clase cuando nunca registraron una.
+# Verificador · Inspección visual PC12
 
-## Actualizar en Windows
-Guardá el ZIP en Descargas. Con Docker Desktop iniciado:
-~~~powershell
-$zip = "$env:USERPROFILE\Downloads\SOPA_PC12_Supervisado.zip"
-$proyecto = "$env:USERPROFILE\SOPA_PC12_Entrenado"
-Expand-Archive -LiteralPath $zip -DestinationPath $proyecto -Force
-Set-Location $proyecto
-if (!(Test-Path .env)) {
-  @('SOPA_USER=inspector',("SOPA_PASSWORD=" + (Read-Host "Elegí una contraseña local")),'DEEP=1') | Set-Content -Encoding ascii .env
-}
-docker info --format '{{.OSType}} {{.ServerVersion}}'
+**Verificador** es el prototipo de inspección del equipo **SOPA** para la estación PC12 de inyectado de IMACASA. Usa imágenes recopiladas durante las visitas a planta y pesos incluidos en el proyecto. El modo **B** es el predeterminado y devuelve un veredicto y, cuando hay señal suficiente, cajas de regiones sospechosas. El modo **C** añade una clase estimada y sigue siendo experimental. El visor permite revisar el historial y confirmar o corregir un veredicto. Las cajas requieren validación por parte de QA.
+
+[Documentación técnica de PC12](README_TECNICO_PC12.md) · [Evidencia de la primera integración](evidencia/integracion/inicial/respuestas.json) · [Comparación de modo C con y sin máscara](evidencia/integracion/c_con_mascara/respuestas_c_mascara.json)
+
+## Acceso para la evaluación
+
+**Visor de evaluación:** [Abrir Verificador PC12](https://metaphorically-spoollike-wan.ngrok-free.dev) · [Comprobar estado del servicio](https://metaphorically-spoollike-wan.ngrok-free.dev/health).
+
+El túnel HTTPS de ngrok conecta el visor con el contenedor de evaluación. El equipo anfitrión, Docker y ngrok deben permanecer activos durante la evaluación. Si ngrok muestra un aviso en la primera visita, pulsa **Visit Site** para continuar.
+
+Al abrir el visor, inicia sesión con las credenciales de evaluación entregadas por separado. Elige primero la muestra «Buenos» y luego «Abolladura». Pulsa «Inspeccionar» para comprobar los veredictos en modo B. La segunda muestra permite revisar la caja. El visor permite confirmar o corregir ambos casos y revisar el historial.
+
+Para comprobar la API, ejecuta estos comandos desde la raíz del repositorio. Curl pedirá la contraseña en las llamadas autenticadas.
+
+```powershell
+$url = "https://metaphorically-spoollike-wan.ngrok-free.dev"
+$usuario = Read-Host "Usuario de evaluación"
+curl.exe --fail "$url/health"
+curl.exe --fail --user "$usuario" "$url/info?mode=b"
+curl.exe --fail --user "$usuario" --form "file=@examples/buenos.jpg" "$url/predict?mode=b"
+curl.exe --fail --user "$usuario" --form "file=@examples/abolladura.jpg" "$url/predict?mode=b"
+```
+
+`/health` debe responder 200. `/info` y `/predict` deben responder 401 sin credenciales. Con credenciales válidas, las dos muestras deben devolver OK y DEFECTO respectivamente.
+
+## Ejecución
+
+Con Docker Desktop iniciado, desde la raíz del repositorio:
+
+```powershell
+Copy-Item .env.example .env
+notepad .env
 docker compose up --build -d
-curl.exe -i http://localhost:8000/health
-Start-Process http://localhost:8000
-~~~
-La extracción actualiza el código distribuido. Respaldá personalizaciones antes de sobrescribir. Conservá el archivo .env, DEEP=1 y el mismo proyecto Compose para reutilizar las credenciales y el historial SQLite. Si Windows no encuentra dockerDesktopLinuxEngine, iniciá Docker Desktop y esperá a que docker info muestre linux y una versión. Si tarda en iniciar el servidor, repetí la prueba de salud y revisá docker compose logs --tail 60 pc12.
+```
 
-## Ensayo
-Accedé, elegí una categoría en Muestras y pulsá Inspeccionar. El selector indica la carpeta real de procedencia; la salida se calcula con el archivo. Leé la clase predicha y comparala con la etiqueta. Confirmar y Corregir se refieren al veredicto binario. Probá después Cargar foto. En la consola nueva el botón Ubicar mango se retiró porque el clasificador procesa toda la toma. Una foto etiquetada por carpeta indica el defecto de la imagen, sin coordenadas de ubicación.
-~~~powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\smoke.ps1 -Image examples/desfase.jpg
-~~~
-Para la prueba externa, dejá Docker activo y ejecutá cloudflared tunnel --url http://localhost:8000 en otra ventana. Pasá su URL al script con -Url. La demo requiere el modelo ya guardado y no descarga pesos durante la inferencia.
+En `.env`, definir `SOPA_USER` y `SOPA_PASSWORD`. Abrir [el visor](http://127.0.0.1:8000), iniciar sesión y elegir una muestra o cargar una fotografía. `SOPA_MODE` y `SOPA_PORT` permiten seleccionar el modo inicial y el puerto. El historial se conserva en un volumen SQLite. Para detener el servicio, ejecutar `docker compose down`.
 
-## Entrenamiento
-Las etiquetas proceden únicamente de las cuatro carpetas de SharePoint. Se omitieron archivos sueltos de la raíz. data/inventory.csv registra las imágenes convertidas y hashes SHA-256 del original. data/manifest.csv identifica particiones y grupos. Un hash perceptual y bloques de secuencia agrupan vistas probablemente relacionadas; no se conocen los identificadores físicos de las piezas ni de las máquinas. Las métricas describen fotos de esta colección.
-El extractor ResNet18 de ImageNet se conserva congelado; recibe una vista completa y una vista central de la misma foto. Se ajustan estandarización y regresión logística multiclase con pesos balanceados usando solo entrenamiento. Validación selecciona la regularización por F1 macro. El puntaje softmax corresponde a la clase seleccionada y no está calibrado como probabilidad de defecto industrial.
-Para reproducir, conservá models/active/extractor.pt. Desde una copia del paquete:
-~~~powershell
-py -3.12 -m venv .venv
-$py=".\.venv\Scripts\python.exe"
-& $py -m pip install -r requirements.txt -r requirements-train.txt
-& $py -m pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cpu
-$env:OMP_NUM_THREADS="2"
-& $py train.py
-& $py -m unittest -v
-~~~
-El entrenamiento reemplaza la cabeza supervisada dentro de la copia y genera evidencia/test.csv y evidencia/metrics.json. El conjunto convertido ya viene en el paquete; importar.py sirve para recrear el inventario desde el ZIP original y requiere ImageMagick con soporte HEIC. El entrenamiento no necesita reimportar. Se incluyen las métricas, matriz de confusión y ejemplos en el informe.
+## API y verificación
+
+| Ruta | Uso |
+|---|---|
+| `GET /health` | Estado del servicio sin autenticación. |
+| `GET /info?mode=b` o `?mode=c` | Metadatos con autenticación HTTP Basic. |
+| `POST /predict?mode=b` o `?mode=c` | Inferencia autenticada. Recibe una fotografía en el campo multipart `file`. Si se omite el modo, se usa el configurado en el entorno. |
+
+La respuesta incluye `verdict`, `confidence`, `mode`, `detections`, `image_size` e `inference_ms`. Las cajas usan `bbox=[x,y,ancho,alto]` en píxeles de la imagen con orientación EXIF aplicada. Cada detección incluye un `score` relativo, y en el modo C también `label`. El encabezado `X-Inspection-ID` vincula la respuesta con el historial. En modo B, una captura que no se puede segmentar y orientar devuelve HTTP 422.
+
+Para ejecutar las pruebas en Python 3.12, instalar `requirements.txt` y las versiones CPU utilizadas por el contenedor:
+
+```powershell
+python -m pip install -r requirements.txt
+python -m pip install torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
+python -m unittest -v test_pc12
+python verificar_integracion.py
+```
+
+La última prueba inicia un servidor temporal y comprueba los endpoints y el historial por HTTP. Para probar el contenedor en ejecución, definir las credenciales en el entorno y añadir `--url http://127.0.0.1:8000`. Para guardar imágenes y respuestas de otra corrida, añadir `--evidencia` con el nombre de una carpeta nueva.
+
+## Evidencia y reproducción
+
+El [informe supervisado en PDF](SOPA_PC12_Supervisado_Informe.pdf) documenta el piloto multiclase. El [README técnico](README_TECNICO_PC12.md) reúne el análisis de defectos, las corridas binarias, el diseño de integración y el plan de MLOps.
+

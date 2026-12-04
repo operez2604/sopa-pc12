@@ -1,5 +1,12 @@
 .env
+.env.*
+.cloudflared
+.secrets
 state
 __pycache__
 .git
 data/images
+evidencia
+*.pdf
+*.docx
+node_modules

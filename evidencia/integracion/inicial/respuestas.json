@@ -1,0 +1,191 @@
+[
+  {
+    "modo": "b",
+    "foto": "buenos.jpg",
+    "status": 200,
+    "clase_predicha": null,
+    "respuesta": {
+      "verdict": "OK",
+      "confidence": 0.9946330954479576,
+      "mode": "b",
+      "detections": [],
+      "image_size": [
+        600,
+        800
+      ],
+      "inference_ms": 217.205
+    }
+  },
+  {
+    "modo": "b",
+    "foto": "abolladura.jpg",
+    "status": 200,
+    "clase_predicha": null,
+    "respuesta": {
+      "verdict": "DEFECTO",
+      "confidence": 0.9834602495544863,
+      "mode": "b",
+      "detections": [
+        {
+          "bbox": [
+            283,
+            164,
+            28,
+            19
+          ],
+          "score": 1.0
+        }
+      ],
+      "image_size": [
+        600,
+        800
+      ],
+      "inference_ms": 227.82
+    }
+  },
+  {
+    "modo": "b",
+    "foto": "desfase.jpg",
+    "status": 200,
+    "clase_predicha": null,
+    "respuesta": {
+      "verdict": "DEFECTO",
+      "confidence": 0.7681911486261148,
+      "mode": "b",
+      "detections": [
+        {
+          "bbox": [
+            317,
+            439,
+            26,
+            30
+          ],
+          "score": 1.0
+        }
+      ],
+      "image_size": [
+        600,
+        800
+      ],
+      "inference_ms": 180.451
+    }
+  },
+  {
+    "modo": "b",
+    "foto": "desbarbado.jpg",
+    "status": 200,
+    "clase_predicha": null,
+    "respuesta": {
+      "verdict": "OK",
+      "confidence": 0.9850086234449967,
+      "mode": "b",
+      "detections": [],
+      "image_size": [
+        600,
+        800
+      ],
+      "inference_ms": 331.321
+    }
+  },
+  {
+    "modo": "c",
+    "foto": "buenos.jpg",
+    "status": 200,
+    "clase_predicha": "Buenos",
+    "respuesta": {
+      "verdict": "OK",
+      "confidence": 0.9999233798362521,
+      "mode": "c",
+      "image_size": [
+        600,
+        800
+      ],
+      "detections": [],
+      "inference_ms": 115.769
+    }
+  },
+  {
+    "modo": "c",
+    "foto": "abolladura.jpg",
+    "status": 200,
+    "clase_predicha": "Abolladura",
+    "respuesta": {
+      "verdict": "DEFECTO",
+      "confidence": 0.9987109294540801,
+      "mode": "c",
+      "image_size": [
+        600,
+        800
+      ],
+      "detections": [
+        {
+          "bbox": [
+            237,
+            225,
+            197,
+            165
+          ],
+          "score": 1.0,
+          "label": "abolladura"
+        }
+      ],
+      "inference_ms": 123.153
+    }
+  },
+  {
+    "modo": "c",
+    "foto": "desfase.jpg",
+    "status": 200,
+    "clase_predicha": "Desfase",
+    "respuesta": {
+      "verdict": "DEFECTO",
+      "confidence": 0.9999913907955987,
+      "mode": "c",
+      "image_size": [
+        600,
+        800
+      ],
+      "detections": [
+        {
+          "bbox": [
+            259,
+            349,
+            169,
+            214
+          ],
+          "score": 1.0,
+          "label": "desfase"
+        }
+      ],
+      "inference_ms": 124.838
+    }
+  },
+  {
+    "modo": "c",
+    "foto": "desbarbado.jpg",
+    "status": 200,
+    "clase_predicha": "Mal desbarbado",
+    "respuesta": {
+      "verdict": "DEFECTO",
+      "confidence": 0.9106792969420735,
+      "mode": "c",
+      "image_size": [
+        600,
+        800
+      ],
+      "detections": [
+        {
+          "bbox": [
+            93,
+            456,
+            59,
+            164
+          ],
+          "score": 1.0,
+          "label": "mal_desbarbado"
+        }
+      ],
+      "inference_ms": 135.025
+    }
+  }
+]

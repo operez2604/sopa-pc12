@@ -1,0 +1,400 @@
+{
+  "seleccion": "Cuatro muestras originales y una foto test adicional por clase; se priorizaron grupos diferentes de los de las muestras y se ordenó por el nombre de archivo sin consultar predicciones. Grupos del manifiesto, no IDs físicos.",
+  "fotos": [
+    {
+      "nombre": "buenos",
+      "archivo": "examples/buenos.jpg",
+      "etiqueta_equipo": "Buenos",
+      "grupo_manifiesto": "179",
+      "particion": "test",
+      "lote": "demo",
+      "grupo_compartido_con_muestras": true,
+      "original": {
+        "clase_predicha": "Buenos",
+        "respuesta": {
+          "verdict": "OK",
+          "confidence": 0.9999233800741892,
+          "mode": "c",
+          "image_size": [
+            600,
+            800
+          ],
+          "detections": [],
+          "inference_ms": 163.92
+        }
+      },
+      "mascara": {
+        "clase_predicha": "Buenos",
+        "respuesta": {
+          "verdict": "OK",
+          "confidence": 0.9999233800741892,
+          "mode": "c",
+          "image_size": [
+            600,
+            800
+          ],
+          "detections": [],
+          "inference_ms": 72.77
+        }
+      }
+    },
+    {
+      "nombre": "abolladura",
+      "archivo": "examples/abolladura.jpg",
+      "etiqueta_equipo": "Abolladura",
+      "grupo_manifiesto": "19",
+      "particion": "test",
+      "lote": "demo",
+      "grupo_compartido_con_muestras": true,
+      "original": {
+        "clase_predicha": "Abolladura",
+        "respuesta": {
+          "verdict": "DEFECTO",
+          "confidence": 0.998710925874421,
+          "mode": "c",
+          "image_size": [
+            600,
+            800
+          ],
+          "detections": [
+            {
+              "bbox": [
+                237,
+                225,
+                197,
+                165
+              ],
+              "score": 1.0,
+              "label": "abolladura"
+            }
+          ],
+          "inference_ms": 244.13
+        }
+      },
+      "mascara": {
+        "clase_predicha": "Abolladura",
+        "respuesta": {
+          "verdict": "DEFECTO",
+          "confidence": 0.998710925874421,
+          "mode": "c",
+          "image_size": [
+            600,
+            800
+          ],
+          "detections": [
+            {
+              "bbox": [
+                289,
+                276,
+                98,
+                53
+              ],
+              "score": 0.9998490214347839,
+              "label": "abolladura"
+            }
+          ],
+          "inference_ms": 573.3
+        }
+      }
+    },
+    {
+      "nombre": "desfase",
+      "archivo": "examples/desfase.jpg",
+      "etiqueta_equipo": "Desfase",
+      "grupo_manifiesto": "212",
+      "particion": "test",
+      "lote": "demo",
+      "grupo_compartido_con_muestras": true,
+      "original": {
+        "clase_predicha": "Desfase",
+        "respuesta": {
+          "verdict": "DEFECTO",
+          "confidence": 0.9999913908054908,
+          "mode": "c",
+          "image_size": [
+            600,
+            800
+          ],
+          "detections": [
+            {
+              "bbox": [
+                259,
+                349,
+                169,
+                214
+              ],
+              "score": 1.0,
+              "label": "desfase"
+            }
+          ],
+          "inference_ms": 218.68
+        }
+      },
+      "mascara": {
+        "clase_predicha": "Desfase",
+        "respuesta": {
+          "verdict": "DEFECTO",
+          "confidence": 0.9999913908054908,
+          "mode": "c",
+          "image_size": [
+            600,
+            800
+          ],
+          "detections": [
+            {
+              "bbox": [
+                296,
+                458,
+                39,
+                40
+              ],
+              "score": 1.0,
+              "label": "desfase"
+            }
+          ],
+          "inference_ms": 436.87
+        }
+      }
+    },
+    {
+      "nombre": "desbarbado",
+      "archivo": "examples/desbarbado.jpg",
+      "etiqueta_equipo": "Mal desbarbado",
+      "grupo_manifiesto": "228",
+      "particion": "test",
+      "lote": "demo",
+      "grupo_compartido_con_muestras": true,
+      "original": {
+        "clase_predicha": "Mal desbarbado",
+        "respuesta": {
+          "verdict": "DEFECTO",
+          "confidence": 0.9106789654484595,
+          "mode": "c",
+          "image_size": [
+            600,
+            800
+          ],
+          "detections": [
+            {
+              "bbox": [
+                93,
+                456,
+                59,
+                164
+              ],
+              "score": 1.0,
+              "label": "mal_desbarbado"
+            }
+          ],
+          "inference_ms": 182.11
+        }
+      },
+      "mascara": {
+        "clase_predicha": "Mal desbarbado",
+        "respuesta": {
+          "verdict": "DEFECTO",
+          "confidence": 0.9106789654484595,
+          "mode": "c",
+          "image_size": [
+            600,
+            800
+          ],
+          "detections": [],
+          "inference_ms": 376.57
+        }
+      }
+    },
+    {
+      "nombre": "IMG_2272.HEIC",
+      "archivo": "data/images/072e1b060c2826b6.jpg",
+      "etiqueta_equipo": "Buenos",
+      "grupo_manifiesto": "204",
+      "particion": "test",
+      "lote": "reservada",
+      "grupo_compartido_con_muestras": false,
+      "original": {
+        "clase_predicha": "Abolladura",
+        "respuesta": {
+          "verdict": "DEFECTO",
+          "confidence": 0.9750683030686238,
+          "mode": "c",
+          "image_size": [
+            600,
+            800
+          ],
+          "detections": [
+            {
+              "bbox": [
+                199,
+                274,
+                172,
+                196
+              ],
+              "score": 1.0,
+              "label": "abolladura"
+            }
+          ],
+          "inference_ms": 176.63
+        }
+      },
+      "mascara": {
+        "clase_predicha": "Abolladura",
+        "respuesta": {
+          "verdict": "DEFECTO",
+          "confidence": 0.9750683030686238,
+          "mode": "c",
+          "image_size": [
+            600,
+            800
+          ],
+          "detections": [
+            {
+              "bbox": [
+                250,
+                309,
+                83,
+                118
+              ],
+              "score": 1.0,
+              "label": "abolladura"
+            }
+          ],
+          "inference_ms": 427.34
+        }
+      }
+    },
+    {
+      "nombre": "IMG_2776.jpeg",
+      "archivo": "data/images/05ee28e9e620fb58.jpg",
+      "etiqueta_equipo": "Abolladura",
+      "grupo_manifiesto": "77",
+      "particion": "test",
+      "lote": "reservada",
+      "grupo_compartido_con_muestras": false,
+      "original": {
+        "clase_predicha": "Abolladura",
+        "respuesta": {
+          "verdict": "DEFECTO",
+          "confidence": 0.9974649326630025,
+          "mode": "c",
+          "image_size": [
+            600,
+            800
+          ],
+          "detections": [
+            {
+              "bbox": [
+                224,
+                236,
+                234,
+                176
+              ],
+              "score": 1.0,
+              "label": "abolladura"
+            }
+          ],
+          "inference_ms": 186.91
+        }
+      },
+      "mascara": {
+        "clase_predicha": "Abolladura",
+        "respuesta": {
+          "verdict": "DEFECTO",
+          "confidence": 0.9974649326630025,
+          "mode": "c",
+          "image_size": [
+            600,
+            800
+          ],
+          "detections": [
+            {
+              "bbox": [
+                289,
+                274,
+                128,
+                89
+              ],
+              "score": 0.9814093708992004,
+              "label": "abolladura"
+            }
+          ],
+          "inference_ms": 412.87
+        }
+      }
+    },
+    {
+      "nombre": "IMG_2249.HEIC",
+      "archivo": "data/images/431f5d8f4d17665f.jpg",
+      "etiqueta_equipo": "Desfase",
+      "grupo_manifiesto": "212",
+      "particion": "test",
+      "lote": "reservada",
+      "grupo_compartido_con_muestras": true,
+      "original": {
+        "clase_predicha": "Mal desbarbado",
+        "respuesta": {
+          "verdict": "DEFECTO",
+          "confidence": 0.6115094344945522,
+          "mode": "c",
+          "image_size": [
+            800,
+            600
+          ],
+          "detections": [],
+          "inference_ms": 80.5
+        }
+      },
+      "mascara": {
+        "clase_predicha": "Mal desbarbado",
+        "respuesta": {
+          "verdict": "DEFECTO",
+          "confidence": 0.6115094344945522,
+          "mode": "c",
+          "image_size": [
+            800,
+            600
+          ],
+          "detections": [],
+          "inference_ms": 83.74
+        }
+      }
+    },
+    {
+      "nombre": "IMG_2753.jpeg",
+      "archivo": "data/images/6bdeb880399c6ee9.jpg",
+      "etiqueta_equipo": "Mal desbarbado",
+      "grupo_manifiesto": "248",
+      "particion": "test",
+      "lote": "reservada",
+      "grupo_compartido_con_muestras": false,
+      "original": {
+        "clase_predicha": "Mal desbarbado",
+        "respuesta": {
+          "verdict": "DEFECTO",
+          "confidence": 0.6018871217463148,
+          "mode": "c",
+          "image_size": [
+            600,
+            800
+          ],
+          "detections": [],
+          "inference_ms": 152.2
+        }
+      },
+      "mascara": {
+        "clase_predicha": "Mal desbarbado",
+        "respuesta": {
+          "verdict": "DEFECTO",
+          "confidence": 0.6018871217463148,
+          "mode": "c",
+          "image_size": [
+            600,
+            800
+          ],
+          "detections": [],
+          "inference_ms": 356.66
+        }
+      }
+    }
+  ]
+}

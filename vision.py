@@ -16,7 +16,7 @@ def make_backbone(weights):
 
 
 @torch.inference_mode()
-def describe(net, image):
+def input_views(image):
     image=ImageOps.exif_transpose(image).convert('RGB')
     # Dos vistas de la misma imagen: escena completa y centro, sin distorsionar.
     views=[ImageOps.pad(image,(224,224),Image.Resampling.BILINEAR,color=(115,115,115)),
@@ -24,7 +24,12 @@ def describe(net, image):
     a=np.stack([np.asarray(v,dtype=np.float32)/255 for v in views])
     x=torch.from_numpy(a).permute(0,3,1,2)
     x=(x-torch.tensor([.485,.456,.406])[None,:,None,None])/torch.tensor([.229,.224,.225])[None,:,None,None]
-    return net(x).numpy().reshape(-1)
+    return x
+
+
+@torch.inference_mode()
+def describe(net, image):
+    return net(input_views(image)).numpy().reshape(-1)
 
 
 class Inspector:

@@ -14,7 +14,7 @@ select{font:13px system-ui;padding:5px;max-width:150px;border-radius:4px;backgro
 <footer><label class="upload">↑ &nbsp; Cargar foto<input type="file" id="file" accept="image/png,image/jpeg"></label><div class="examples"><span class="exlabel">Muestras</span><select id="sample" aria-label="Elegir muestra"><option value="buenos">Buenos</option><option value="abolladura">Abolladura</option><option value="desfase">Desfase</option><option value="desbarbado">Mal desbarbado</option></select></div></footer></section>
 <section class="right"><div id="plate" class="rightTop"><div class="panelhead"><span class="eyebrow">Veredicto del modelo</span><span class="statusicon" id="glyph" aria-hidden="true">—</span></div><output id="result" class="verdict">Por inspeccionar</output><p class="hint" id="hint">Accedé para inspeccionar la foto seleccionada.</p></div>
 <div class="rightBody"><div class="metrics"><div><span class="small">Puntuación</span><strong id="score">—</strong></div><div><span class="small">Inferencia</span><strong id="latency">—</strong></div></div>
-<div class="actions"><button class="primary" id="run" disabled>Inspeccionar →</button></div>
+<div class="actions"><label>Modo <select id="mode"><option value="b">B · Localización</option><option value="c">C · Experimental</option></select></label><button class="primary" id="run" disabled>Inspeccionar →</button></div>
 <div class="review"><p class="small">Decisión del inspector</p><div class="buttons"><button class="outline" id="confirm" disabled>Confirmar veredicto</button><button class="outline" id="correct" disabled>Corregir veredicto</button></div></div></div></section></div>
 <p id="notice" role="status" class="notice"></p><section id="registro" class="history"><div class="panelhead"><h2>Historial de inspección</h2><button id="reload" class="light" disabled>Actualizar</button></div>
 <div class="table"><table><thead><tr><th>Hora local</th><th>Inspección</th><th>Modelo</th><th>Clase predicha</th><th>Inspector</th><th>Inferencia</th></tr></thead><tbody id="history"><tr><td colspan="6" class="blank">Accedé para consultar las inspecciones guardadas.</td></tr></tbody></table></div></section><footer class="bottom"><span class="small">SOPA / Key Institute</span><span class="small" id="version">PC12 · Clasificación de inyección</span></footer></main>
@@ -27,7 +27,7 @@ function controls(){
  for(const id of ['run'])el(id).disabled=busy||!file||!credentials||(id==='run'&&!modelReady);
  for(const id of ['confirm','correct'])el(id).disabled=busy||!current;
  el('file').disabled=el('open').disabled=busy;el('reload').disabled=busy||!credentials;
- sampleSelect.disabled=busy;
+ sampleSelect.disabled=el('mode').disabled=busy;
 }
 async function task(fn){if(busy)return;busy=true;controls();el('notice').textContent='';try{await fn();}catch(e){el('notice').textContent=e.message;}finally{busy=false;controls();}}
 async function api(path,options={}){
@@ -43,7 +43,8 @@ function draw(roi,boxes=[]){
  const c=el('view');c.width=bitmap.width;c.height=bitmap.height;
  const ctx=c.getContext('2d');ctx.drawImage(bitmap,0,0);ctx.lineWidth=Math.max(4,c.width*.006);
  if(roi){ctx.strokeStyle='#d7fb61';ctx.strokeRect(roi[0],roi[1],roi[2]-roi[0],roi[3]-roi[1]);}
- ctx.strokeStyle='#ff994c';for(const box of boxes)ctx.strokeRect(...box.bbox);
+ ctx.strokeStyle=ctx.fillStyle='#ff994c';ctx.font=Math.max(16,Math.round(c.width*.025))+'px sans-serif';
+ for(const box of boxes){const [x,y]=box.bbox;ctx.strokeRect(...box.bbox);if(box.label)ctx.fillText(box.label,x,Math.max(20,y-5));}
 }
 async function selectFile(blob,name,sample){
  const next=await createImageBitmap(blob);bitmap?.close();bitmap=next;file=new File([blob],name,{type:blob.type});current=null;
@@ -57,7 +58,7 @@ el('file').onchange=()=>{const f=el('file').files[0];if(f)task(()=>selectFile(f,
 function cell(row,text,tag=false){const td=row.insertCell();if(tag){const span=document.createElement('span');span.className='tag'+(text==='DEFECTO'?' alert':'');span.textContent=text;td.append(span);}else td.textContent=text;}
 async function refresh(){
  const [rows]=await api('/history');const body=el('history');body.replaceChildren();
- for(const r of rows){const tr=body.insertRow();cell(tr,new Date(r.timestamp).toLocaleString('es-SV'));cell(tr,r.id.slice(0,8));cell(tr,r.verdict,true);cell(tr,r.category||'Sin clasificación');cell(tr,r.qa||'Pendiente',!!r.qa);cell(tr,r.inference_ms.toFixed(1)+' ms');}
+ for(const r of rows){const tr=body.insertRow();cell(tr,new Date(r.timestamp).toLocaleString('es-SV'));cell(tr,r.id.slice(0,8));cell(tr,r.verdict,true);cell(tr,[r.mode?.toUpperCase(),r.category].filter(Boolean).join(' · ')||'Sin clasificación');cell(tr,r.qa||'Pendiente',!!r.qa);cell(tr,r.inference_ms.toFixed(1)+' ms');}
  if(!rows.length){const td=body.insertRow().insertCell();td.colSpan=6;td.className='blank';td.textContent='La primera inspección aparecerá aquí.';}return rows;
 }
 el('open').onclick=()=>{el('status').textContent='';el('login').showModal();el('pass').focus();};
@@ -65,15 +66,17 @@ el('cancel').onclick=()=>el('login').close();
 el('auth').onsubmit=async e=>{e.preventDefault();const prev=credentials;el('connect').disabled=true;
  try{credentials=btoa(unescape(encodeURIComponent(el('user').value+':'+el('pass').value)));const [v]=await api('/info');await refresh();
  modelReady=v.ready;el('led').classList.add('on');el('session').textContent='Conectado';el('open').textContent='Cuenta';
- el('version').textContent=(v.modelo||'Modelo pendiente')+' · '+(v.version||'');if(!current)el('hint').textContent=modelReady?'La foto está lista para inspección.':'Modelo pendiente de activación.';
+   el('mode').value=v.mode;el('version').textContent=(v.modelo||'Modelo pendiente')+' · '+(v.version||'');if(!current)el('hint').textContent=modelReady?'La foto está lista para inspección.':'Modelo pendiente de activación.';
  el('pass').value='';el('login').close();
  }catch(err){credentials=prev;el('status').textContent=err.message;}finally{el('connect').disabled=false;controls();}};
 el('reload').onclick=()=>task(refresh);
 function form(){const data=new FormData();data.append('file',file);return data;}
 
-el('run').onclick=()=>task(async()=>{const [v,h]=await api('/predict',{method:'POST',body:form()});
+el('mode').onchange=()=>task(async()=>{if(!credentials)return;modelReady=false;const [v]=await api('/info?mode='+el('mode').value);modelReady=v.ready;el('version').textContent=v.modelo+' · '+v.version;});
+el('run').onclick=()=>task(async()=>{const [v,h]=await api('/predict?mode='+el('mode').value,{method:'POST',body:form()});
  const id=h.get('X-Inspection-ID');current=id?{id,verdict:v.verdict}:null;
- panel(v.verdict,'Clase predicha: '+v.category,v.verdict==='OK'?'ok':'alert');
+ const category=h.get('X-Predicted-Category');
+ panel(v.verdict,category?'Clase estimada: '+category+' · Cajas exploratorias.':'Modo B · Cajas exploratorias.',v.verdict==='OK'?'ok':'alert');
  el('score').textContent=v.confidence.toFixed(3);el('latency').textContent=v.inference_ms.toFixed(1)+' ms';
  const rows=await refresh();const record=rows.find(r=>r.id===id);draw(record?.roi,v.detections);});
 async function review(change){const verdict=change?(current.verdict==='OK'?'DEFECTO':'OK'):current.verdict;await api('/review/'+current.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({verdict})});current=null;await refresh();el('notice').textContent='Decisión del inspector guardada: '+verdict+'.';}

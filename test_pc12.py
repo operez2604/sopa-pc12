@@ -1,39 +1,25 @@
-from pathlib import Path
-import os
-import tempfile
+"""Geometry tests; real HTTP is exercised by verificar_integracion.py."""
 import unittest
+import numpy as np
 
-from fastapi.testclient import TestClient
+from mode_c import project_views
 
-state=tempfile.TemporaryDirectory()
-os.environ.update(SOPA_STATE=state.name,SOPA_USER='qa',SOPA_PASSWORD='local-fixture')
-import app
 
-class TestServicio(unittest.TestCase):
-    def setUp(self):
-        self.api=TestClient(app.app)
-        self.auth=('qa','local-fixture')
+class TestProjection(unittest.TestCase):
+    def test_padding_is_discarded(self):
+        maps=np.zeros((2,224,224),np.float32)
+        maps[0,:40]=1
+        self.assertFalse(project_views(maps,(400,200),(400,200)).any())
 
-    def test_estado(self):
-        self.assertEqual(self.api.get('/health').json(),{'status':'ok'})
-        self.assertEqual(self.api.get('/info').status_code,401)
-        self.assertTrue(self.api.get('/info',auth=self.auth).json()['ready'])
+    def test_center_view_for_landscape_and_portrait(self):
+        maps=np.zeros((2,224,224),np.float32)
+        maps[1]=1
+        landscape=project_views(maps,(400,200),(400,200))
+        portrait=project_views(maps,(200,400),(200,400))
+        self.assertEqual((landscape[100,30],landscape[100,200]),(0,1))
+        self.assertEqual((portrait[30,100],portrait[200,100]),(0,1))
+        np.testing.assert_array_equal(landscape,portrait.T)
 
-    def test_predicciones_y_revision(self):
-        for p in sorted(Path('examples').glob('*.jpg')):
-            data=p.read_bytes()
-            self.assertEqual(self.api.post('/predict',files={'file':data}).status_code,401)
-            resp=self.api.post('/predict',files={'file':data},auth=self.auth)
-            self.assertEqual(resp.status_code,200)
-            v=resp.json()
-            self.assertIn(v['category'],app.model.config['classes'])
-            self.assertEqual(v['verdict'],'OK' if v['category']=='Buenos' else 'DEFECTO')
-            self.assertNotIn('detections',v)
-            self.assertTrue(0<=v['confidence']<=1)
-            key=resp.headers['X-Inspection-ID']
-            self.api.put('/review/'+key,auth=self.auth,json={'verdict':'OK'})
-            row=next(r for r in self.api.get('/history',auth=self.auth).json() if r['id']==key)
-            self.assertEqual((row['verdict'],row['category'],row['qa']),(v['verdict'],v['category'],'OK'))
 
-    def test_imagen_invalida(self):
-        self.assertEqual(self.api.post('/predict',files={'file':b'bad'},auth=self.auth).status_code,422)
+if __name__=='__main__':
+    unittest.main()
