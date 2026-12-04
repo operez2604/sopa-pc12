@@ -22,6 +22,8 @@ from mode_c import predict as predict_c
 from pc12_api import predict as predict_b
 
 Mode = Literal['b','c']
+Scope = Literal['operacion','demostracion']
+DATABASES = {'operacion': 'inspections.db', 'demostracion': 'demostracion.db'}
 DEFAULT_MODE=os.getenv('SOPA_MODE','b')
 if DEFAULT_MODE not in ('b','c'):
     raise ValueError('SOPA_MODE debe ser b o c')
@@ -34,13 +36,14 @@ root = Path(os.getenv('SOPA_MODEL','models/active'))
 model = Inspector.load(root) if (root/'model.json').is_file() else None
 
 
-def connect():
-    return sqlite3.connect(directory/'inspections.db', timeout=20)
+def connect(scope: Scope = 'operacion'):
+    return sqlite3.connect(directory/DATABASES[scope], timeout=20)
 
 
-with closing(connect()) as db:
-    db.execute('CREATE TABLE IF NOT EXISTS inspections (id TEXT PRIMARY KEY, payload TEXT NOT NULL, qa TEXT)')
-    db.commit()
+for scope in DATABASES:
+    with closing(connect(scope)) as db:
+        db.execute('CREATE TABLE IF NOT EXISTS inspections (id TEXT PRIMARY KEY, payload TEXT NOT NULL, qa TEXT)')
+        db.commit()
 
 
 def auth(c: HTTPBasicCredentials = Depends(basic)):
@@ -58,6 +61,11 @@ def now():
 @app.get('/')
 def home():
     return FileResponse(Path(__file__).with_name('index.html'))
+
+
+@app.get('/operador.js', include_in_schema=False)
+def operador_script():
+    return FileResponse(Path(__file__).with_name('operador.js'), media_type='text/javascript')
 
 
 @app.get('/examples/{sample}')
@@ -99,7 +107,7 @@ def read_image(file):
 
 
 @app.post('/predict', dependencies=[Depends(auth)])
-def predict(file: UploadFile = File(...), mode: Mode = DEFAULT_MODE):
+def predict(file: UploadFile = File(...), mode: Mode = DEFAULT_MODE, scope: Scope = 'operacion'):
     started=time.perf_counter()
     data,image=read_image(file)
     if mode=='c' and model is None:
@@ -121,7 +129,7 @@ def predict(file: UploadFile = File(...), mode: Mode = DEFAULT_MODE):
     key=uuid.uuid4().hex
     record=dict(id=key,timestamp=now(),estacion='PC12',sha256=hashlib.sha256(data).hexdigest(),
                 version=version,dataset=dataset,code=code,category=category,roi=None,**result)
-    with closing(connect()) as db:
+    with closing(connect(scope)) as db:
         db.execute('INSERT INTO inspections VALUES (?,?,NULL)',(key,json.dumps(record)))
         db.commit()
     from fastapi.responses import JSONResponse
@@ -136,15 +144,15 @@ class Review(BaseModel):
 
 
 @app.get('/history', dependencies=[Depends(auth)])
-def history():
-    with closing(connect()) as db:
+def history(scope: Scope = 'operacion'):
+    with closing(connect(scope)) as db:
         return [dict(**json.loads(payload),qa=qa) for payload,qa in db.execute(
             'SELECT payload,qa FROM inspections ORDER BY rowid DESC LIMIT 100')]
 
 
 @app.put('/review/{key}', dependencies=[Depends(auth)])
-def review(key: str, action: Review):
-    with closing(connect()) as db:
+def review(key: str, action: Review, scope: Scope = 'operacion'):
+    with closing(connect(scope)) as db:
         updated=db.execute('UPDATE inspections SET qa=? WHERE id=?',(action.verdict,key))
         if updated.rowcount!=1:
             raise HTTPException(404,'Inspección desconocida')

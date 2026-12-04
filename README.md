@@ -62,3 +62,11 @@ La última prueba inicia un servidor temporal y comprueba los endpoints y el his
 
 El [informe supervisado en PDF](SOPA_PC12_Supervisado_Informe.pdf) documenta el piloto multiclase. El [README técnico](README_TECNICO_PC12.md) reúne el análisis de defectos, las corridas binarias, el diseño de integración y el plan de MLOps.
 
+
+## Experiencia del operador
+
+La mesa abre sin fotografías y usa el modo B. Cargue una imagen o capture una foto con la cámara del dispositivo, pulse **Inspeccionar**, revise el resultado y confirme o corrija. **Nueva inspección** limpia el visor y conserva el historial. La cámara requiere un contexto seguro y permiso del navegador; la carga de archivos sigue disponible.
+
+**Demostración y pruebas** incluye las muestras y el modo C experimental. Las solicitudes con `scope=demostracion` para `/predict`, `/history` y `/review/{key}` usan una base SQLite separada. Las solicitudes existentes sin ese parámetro conservan la base operativa y el mismo contrato. La práctica de **Capacitación** usa fotografías verificadas y respuestas de referencia declaradas como simulación, sin llamadas de inferencia ni registros. Los sonidos se activan desde el encabezado. La narración solo aparece cuando el navegador ofrece una voz local en español.
+
+Para probar esta rama sin sustituir el servicio de evaluación, inicie una instancia con un proyecto Compose, un puerto y credenciales de prueba separados. Por ejemplo, defina `SOPA_PORT=18772` en su entorno local y ejecute `docker compose -p pc12-experiencia-operador up --build -d`. Abra [el visor de revisión](http://127.0.0.1:18772).

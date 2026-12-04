@@ -1,85 +1,128 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#182321"><title>SOPA · Inspección visual PC12</title>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#182321"><title>VERIFICADOR · PC12 · SOPA</title>
 <style>
 :root{--ink:#172522;--sub:#50615a;--paper:#f5f5ed;--line:#c8cfc2;--acid:#d7fb61;--dark:#182421;--mono:ui-monospace,Consolas,monospace;font:16px/1.45 "Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--paper)}
 *{box-sizing:border-box}body{margin:0}button,input{font:inherit}button,.upload{cursor:pointer}button:disabled{opacity:.46;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,.upload:focus-within{outline:3px solid #269c80;outline-offset:4px}button{color:inherit}header{background:var(--dark);color:white;min-height:62px;display:flex;align-items:center;justify-content:space-between;padding:10px max(4vw,18px)}.brand,.system,.station,.screenbar,.actions,.buttons,.panelhead,.meta,.nav,.examples{display:flex;align-items:center;gap:12px}.brand{font-weight:850;font-size:23px;letter-spacing:-1px}.mark{display:flex;gap:3px;transform:skew(-18deg)}.mark i{display:block;width:7px;height:22px;background:var(--acid)}.brand small{border-left:1px solid #64736b;padding-left:14px;font:12px var(--mono);letter-spacing:.06em;color:#d4dfd2}.system{font:12px var(--mono)}.dot{width:9px;height:9px;border-radius:50%;background:#a8b4aa}.dot.on{background:var(--acid)}.access{border:1px solid #758078;background:transparent;color:white;border-radius:4px;padding:8px 14px}
 main{max-width:1500px;margin:auto;padding:26px max(4vw,18px) 50px}.station,.eyebrow,.meta,.screenbar,.chips,.small{font:11px/1.5 var(--mono);letter-spacing:.065em;text-transform:uppercase}.station{color:var(--sub);gap:8px}.station b{color:var(--ink)}h1{font-size:clamp(38px,5vw,76px);letter-spacing:-.075em;line-height:1;margin:10px 0 21px;font-weight:740}.hero{display:flex;justify-content:space-between;align-items:end}.hero p{font:13px var(--mono);margin-bottom:24px;color:var(--sub)}.nav{border-bottom:1px solid var(--line);margin-bottom:21px;gap:20px}.nav a{font-size:14px;font-weight:650;text-decoration:none;color:var(--sub);padding:0 1px 10px}.nav a:first-child{border-bottom:3px solid var(--ink);color:var(--ink)}.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(270px,1fr);gap:18px}.viewer{background:#1d2926;color:#f2f7ec;border-radius:8px;overflow:hidden;display:flex;flex-direction:column}.screenbar{justify-content:space-between;padding:12px 17px;color:#d6dfd5}.screenbar span:first-child{color:var(--acid)}.stage{min-height:265px;height:clamp(270px,34vh,440px);display:grid;place-items:center;position:relative;background-color:#111c19;background-image:linear-gradient(#39443c55 1px,transparent 1px),linear-gradient(90deg,#39443c55 1px,transparent 1px);background-size:24px 24px;overflow:hidden}.stage:before,.stage:after{content:'';position:absolute;width:20px;height:20px;border-color:#c0d59b;border-style:solid;z-index:1;pointer-events:none}.stage:before{top:12px;left:12px;border-width:1px 0 0 1px}.stage:after{bottom:12px;right:12px;border-width:0 1px 1px 0}.stage canvas{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0}.viewer footer{padding:12px 17px;flex:1;display:flex;justify-content:space-between;align-items:center;gap:10px}.upload,.light,.primary,.outline,.choice{border-radius:4px;font-weight:650;padding:10px 13px}.upload{background:#f2f5ec;color:var(--ink);display:inline-block;font-size:14px;position:relative}.upload input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}.examples{font:12px var(--mono);gap:6px}.choice{background:transparent;color:#d9e2d7;border:1px solid #66746c;padding:5px 9px;font:12px var(--mono)}.choice.selected{border-color:var(--acid);color:var(--acid)}.right{display:flex;flex-direction:column;background:white;border:1px solid var(--line);border-radius:8px;overflow:hidden}.rightTop{padding:19px 21px 16px;background:#e7ecda;border-bottom:1px solid var(--line)}.rightTop.ok{background:#d9f2d1}.rightTop.alert{background:#ffddbc}.panelhead{justify-content:space-between}.statusicon{border:1px solid #899981;border-radius:50%;width:29px;height:29px;display:grid;place-items:center}.verdict{display:block;font-size:clamp(30px,3vw,56px);font-weight:740;letter-spacing:-.065em;line-height:1.1;margin:9px 0 4px}.hint{font-size:13px;color:#425344;margin:0}.rightBody{padding:15px 21px;display:flex;flex-direction:column;flex:1;justify-content:space-between;gap:13px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px}.metrics strong{font:600 22px var(--mono);letter-spacing:-1px;display:block}.small,.meta{color:var(--sub)}.primary{background:var(--acid);border:1px solid #adc849;color:#172121;flex:1}.light,.outline{background:transparent;border:1px solid var(--line);font-size:14px}.buttons>*{flex:1}.buttons{gap:7px}.review{border-top:1px solid var(--line);padding-top:12px}.review p{margin:0 0 7px}.actions{gap:6px}.notice{font-size:14px;margin:8px 0;color:#714015;min-height:1.4em}.history{margin-top:13px;scroll-margin-top:18px}.history h2{font-size:28px;letter-spacing:-.05em;margin:0}.table{overflow:auto;border:1px solid var(--line);border-radius:6px;background:white;margin-top:11px}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}th,td{padding:10px 14px;font-size:14px}th{font:11px var(--mono);text-transform:uppercase;color:var(--sub);background:#ebeee4}td{border-top:1px solid #dde2d6}.tag{display:inline-block;padding:2px 7px;border-radius:3px;background:#e8f4da;color:#275c31;font:12px var(--mono)}.tag.alert{background:#ffead6;color:#833b08}.blank{text-align:center;color:var(--sub);padding:18px}.bottom{margin-top:16px;display:flex;justify-content:space-between;gap:12px}dialog{border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);width:min(400px,92vw);padding:24px}dialog::backdrop{background:#101c18b8}dialog h2{margin:3px 0 15px;font-size:29px;letter-spacing:-.05em}dialog label{display:grid;gap:5px;margin-bottom:12px;font-size:14px}dialog input{border:1px solid #869589;background:white;padding:10px;border-radius:4px}dialog .buttons{margin-top:14px}[hidden]{display:none!important}
 @media(max-width:800px){.grid{grid-template-columns:1fr}.hero p{display:none}.rightBody{gap:15px}.stage{height:320px}.rightTop{padding:15px 18px}.verdict{font-size:39px}.bottom{flex-wrap:wrap}}
 @media(max-width:530px){header{gap:8px}.brand small,.system .session,.examples .exlabel{display:none}.stage{height:285px}.viewer footer{padding:10px}.hero h1{font-size:42px}.nav{margin-bottom:14px}.screenbar{font-size:10px}.bottom .small{font-size:10px}.buttons .outline{padding:9px 6px}}
-select{font:13px system-ui;padding:5px;max-width:150px;border-radius:4px;background:#eef1e4;color:#19231f}</style></head><body>
-<header><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>SOPA <small>IMACASA</small></div><div class="system"><i id="led" class="dot"></i><span id="session" class="session">Sin conexión</span><button id="open" class="access">Acceder</button></div></header>
-<main><div class="station">Control de calidad <span>/</span> Inyectado <span>/</span> <b>PC12</b></div><div class="hero"><h1>Inspección visual</h1><p>Estación de inyectado · PC12</p></div>
-<nav class="nav"><a href="#mesa">Mesa de inspección</a><a href="#registro">Historial</a></nav>
-<div class="grid" id="mesa"><section class="viewer" aria-label="Fotografía de inspección"><div class="screenbar"><span>▣ &nbsp; Visor de pieza</span><span id="filename">Cargando muestra…</span></div><div class="stage"><canvas id="view" aria-label="Imagen de la pieza y zona inspeccionada"></canvas></div>
-<footer><label class="upload">↑ &nbsp; Cargar foto<input type="file" id="file" accept="image/png,image/jpeg"></label><div class="examples"><span class="exlabel">Muestras</span><select id="sample" aria-label="Elegir muestra"><option value="buenos">Buenos</option><option value="abolladura">Abolladura</option><option value="desfase">Desfase</option><option value="desbarbado">Mal desbarbado</option></select></div></footer></section>
-<section class="right"><div id="plate" class="rightTop"><div class="panelhead"><span class="eyebrow">Veredicto del modelo</span><span class="statusicon" id="glyph" aria-hidden="true">—</span></div><output id="result" class="verdict">Por inspeccionar</output><p class="hint" id="hint">Accedé para inspeccionar la foto seleccionada.</p></div>
-<div class="rightBody"><div class="metrics"><div><span class="small">Puntuación</span><strong id="score">—</strong></div><div><span class="small">Inferencia</span><strong id="latency">—</strong></div></div>
-<div class="actions"><label>Modo <select id="mode"><option value="b">B · Localización</option><option value="c">C · Experimental</option></select></label><button class="primary" id="run" disabled>Inspeccionar →</button></div>
-<div class="review"><p class="small">Decisión del inspector</p><div class="buttons"><button class="outline" id="confirm" disabled>Confirmar veredicto</button><button class="outline" id="correct" disabled>Corregir veredicto</button></div></div></div></section></div>
-<p id="notice" role="status" class="notice"></p><section id="registro" class="history"><div class="panelhead"><h2>Historial de inspección</h2><button id="reload" class="light" disabled>Actualizar</button></div>
-<div class="table"><table><thead><tr><th>Hora local</th><th>Inspección</th><th>Modelo</th><th>Clase predicha</th><th>Inspector</th><th>Inferencia</th></tr></thead><tbody id="history"><tr><td colspan="6" class="blank">Accedé para consultar las inspecciones guardadas.</td></tr></tbody></table></div></section><footer class="bottom"><span class="small">SOPA / Key Institute</span><span class="small" id="version">PC12 · Clasificación de inyección</span></footer></main>
-<dialog id="login"><form id="auth"><span class="eyebrow">Estación PC12</span><h2>Acceso del inspector</h2><label>Usuario<input id="user" required value="inspector" autocomplete="username"></label><label>Contraseña<input id="pass" required type="password" autocomplete="current-password"></label><p id="status" class="notice" role="status"></p><div class="buttons"><button type="button" class="light" id="cancel">Cerrar</button><button id="connect" class="primary">Conectar</button></div></form></dialog>
-<script>
-const el=id=>document.getElementById(id);
-let credentials='',modelReady=false,busy=false,bitmap=null,file=null,current=null;
-const sampleSelect=el('sample');
-function controls(){
- for(const id of ['run'])el(id).disabled=busy||!file||!credentials||(id==='run'&&!modelReady);
- for(const id of ['confirm','correct'])el(id).disabled=busy||!current;
- el('file').disabled=el('open').disabled=busy;el('reload').disabled=busy||!credentials;
- sampleSelect.disabled=el('mode').disabled=busy;
-}
-async function task(fn){if(busy)return;busy=true;controls();el('notice').textContent='';try{await fn();}catch(e){el('notice').textContent=e.message;}finally{busy=false;controls();}}
-async function api(path,options={}){
- const res=await fetch(path,{...options,headers:{Authorization:'Basic '+credentials,...options.headers}});
- if(!res.ok){const detail=(await res.json().catch(()=>({}))).detail;throw Error(res.status===401?'Revisá el usuario y la contraseña.':typeof detail==='string'?detail:'No se pudo completar la operación.');}
- return [await res.json(),res.headers];
-}
-function panel(value='Por inspeccionar',hint='La foto está lista para inspección.',kind=''){
- el('result').textContent=value;el('hint').textContent=hint;el('plate').className='rightTop '+kind;
- el('glyph').textContent=kind==='ok'?'✓':kind==='alert'?'!':'—';
-}
-function draw(roi,boxes=[]){
- const c=el('view');c.width=bitmap.width;c.height=bitmap.height;
- const ctx=c.getContext('2d');ctx.drawImage(bitmap,0,0);ctx.lineWidth=Math.max(4,c.width*.006);
- if(roi){ctx.strokeStyle='#d7fb61';ctx.strokeRect(roi[0],roi[1],roi[2]-roi[0],roi[3]-roi[1]);}
- ctx.strokeStyle=ctx.fillStyle='#ff994c';ctx.font=Math.max(16,Math.round(c.width*.025))+'px sans-serif';
- for(const box of boxes){const [x,y]=box.bbox;ctx.strokeRect(...box.bbox);if(box.label)ctx.fillText(box.label,x,Math.max(20,y-5));}
-}
-async function selectFile(blob,name,sample){
- const next=await createImageBitmap(blob);bitmap?.close();bitmap=next;file=new File([blob],name,{type:blob.type});current=null;
- draw();el('filename').textContent=name;el('latency').textContent=el('score').textContent='—';
- sampleSelect.value=sample||'';
- panel('Por inspeccionar',credentials?'La foto está lista para inspección.':'Accedé para inspeccionar la foto seleccionada.');
-}
-async function sample(id){const res=await fetch('/examples/'+id);if(!res.ok)throw Error('No se pudo cargar la muestra.');await selectFile(await res.blob(),id+'.jpg',id);}
-sampleSelect.onchange=()=>task(()=>sample(sampleSelect.value));
-el('file').onchange=()=>{const f=el('file').files[0];if(f)task(()=>selectFile(f,f.name,''));el('file').value='';};
-function cell(row,text,tag=false){const td=row.insertCell();if(tag){const span=document.createElement('span');span.className='tag'+(text==='DEFECTO'?' alert':'');span.textContent=text;td.append(span);}else td.textContent=text;}
-async function refresh(){
- const [rows]=await api('/history');const body=el('history');body.replaceChildren();
- for(const r of rows){const tr=body.insertRow();cell(tr,new Date(r.timestamp).toLocaleString('es-SV'));cell(tr,r.id.slice(0,8));cell(tr,r.verdict,true);cell(tr,[r.mode?.toUpperCase(),r.category].filter(Boolean).join(' · ')||'Sin clasificación');cell(tr,r.qa||'Pendiente',!!r.qa);cell(tr,r.inference_ms.toFixed(1)+' ms');}
- if(!rows.length){const td=body.insertRow().insertCell();td.colSpan=6;td.className='blank';td.textContent='La primera inspección aparecerá aquí.';}return rows;
-}
-el('open').onclick=()=>{el('status').textContent='';el('login').showModal();el('pass').focus();};
-el('cancel').onclick=()=>el('login').close();
-el('auth').onsubmit=async e=>{e.preventDefault();const prev=credentials;el('connect').disabled=true;
- try{credentials=btoa(unescape(encodeURIComponent(el('user').value+':'+el('pass').value)));const [v]=await api('/info');await refresh();
- modelReady=v.ready;el('led').classList.add('on');el('session').textContent='Conectado';el('open').textContent='Cuenta';
-   el('mode').value=v.mode;el('version').textContent=(v.modelo||'Modelo pendiente')+' · '+(v.version||'');if(!current)el('hint').textContent=modelReady?'La foto está lista para inspección.':'Modelo pendiente de activación.';
- el('pass').value='';el('login').close();
- }catch(err){credentials=prev;el('status').textContent=err.message;}finally{el('connect').disabled=false;controls();}};
-el('reload').onclick=()=>task(refresh);
-function form(){const data=new FormData();data.append('file',file);return data;}
+select{font:13px system-ui;padding:5px;max-width:150px;border-radius:4px;background:#eef1e4;color:#19231f}
+.hero h1{margin-bottom:4px}.hero .subtitle{display:block;font:16px/1.4 "Segoe UI",Arial,sans-serif;margin:0 0 20px}
+.nav{flex-wrap:wrap;gap:4px 20px}.nav button{background:transparent;border:0;border-bottom:3px solid transparent;padding:8px 1px 10px;color:var(--sub);font-size:14px;font-weight:650}.nav button[aria-current]{border-color:var(--ink);color:var(--ink)}
+.system button{white-space:nowrap}.sound{min-width:112px}.sound[aria-pressed=true]{border-color:var(--acid);color:var(--acid)}
+.viewer footer,.actions,.settings,.training-controls{flex-wrap:wrap}.viewer footer{justify-content:flex-start}.viewer footer .choice{font:inherit;font-size:14px;padding:9px 12px}.screenbar #filename{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0;text-align:right}
+.empty{position:relative;text-align:center;padding:20px;color:#e3eadf}.empty p{margin:0}.notice{color:var(--sub)}.notice.error{color:#833b08}.settings,.training{border:1px solid var(--line);border-radius:8px;background:white;padding:19px 21px;margin-bottom:18px}.settings{display:flex;align-items:center;gap:12px 20px}.settings h2,.training h2{margin:0;font-size:24px;letter-spacing:-.03em}.settings p{flex-basis:100%;margin:0;color:var(--sub)}.settings label{display:flex;align-items:center;gap:8px;font-size:14px}.settings select{max-width:100%}.training{max-width:780px}.training progress{display:block;width:100%;accent-color:#6b9222;margin:10px 0 16px}.training-controls{display:flex;gap:8px;margin:12px 0}.training-controls .primary{flex:0 1 auto}.practice{border-top:1px solid var(--line);padding-top:12px}.practice img{max-width:100%;max-height:300px;object-fit:contain;background:var(--dark);display:block;border-radius:4px}.camera-dialog{width:min(720px,92vw)}.camera-dialog video{display:block;width:100%;background:var(--dark);max-height:60vh}
+.stage .empty{justify-self:center}.estimate{display:block;letter-spacing:0;text-transform:none;font:12px/1.4 "Segoe UI",Arial,sans-serif;margin-top:3px}.history .panelhead{flex-wrap:wrap}.session{white-space:nowrap}
+@media(max-width:530px){.sound{min-width:0}.viewer footer button{font-size:13px}.station{flex-wrap:wrap}}
+</style></head>
+<body>
+<header>
+  <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>SOPA <small>IMACASA</small></div>
+  <div class="system"><i id="led" class="dot" aria-hidden="true"></i><span id="session" class="session">Sin conexión</span>
+    <button id="sound" class="access sound" type="button" aria-pressed="false">Sonidos: no</button>
+    <button id="open" class="access" type="button">Acceder</button>
+  </div>
+</header>
+<main>
+  <div class="station">Control de calidad <span>/</span> <b>PC12 – Inyectado</b></div>
+  <div class="hero"><div><h1>VERIFICADOR</h1><p class="subtitle">Sistema de inspección inteligente de calidad.</p></div></div>
+  <nav class="nav" aria-label="Secciones de Verificador">
+    <button type="button" data-section="operacion" aria-current="page">Mesa de inspección</button>
+    <button type="button" data-section="historial">Historial</button>
+    <button type="button" data-section="demostracion">Demostración y pruebas</button>
+    <button type="button" data-section="capacitacion">Capacitación</button>
+  </nav>
 
-el('mode').onchange=()=>task(async()=>{if(!credentials)return;modelReady=false;const [v]=await api('/info?mode='+el('mode').value);modelReady=v.ready;el('version').textContent=v.modelo+' · '+v.version;});
-el('run').onclick=()=>task(async()=>{const [v,h]=await api('/predict?mode='+el('mode').value,{method:'POST',body:form()});
- const id=h.get('X-Inspection-ID');current=id?{id,verdict:v.verdict}:null;
- const category=h.get('X-Predicted-Category');
- panel(v.verdict,category?'Clase estimada: '+category+' · Cajas exploratorias.':'Modo B · Cajas exploratorias.',v.verdict==='OK'?'ok':'alert');
- el('score').textContent=v.confidence.toFixed(3);el('latency').textContent=v.inference_ms.toFixed(1)+' ms';
- const rows=await refresh();const record=rows.find(r=>r.id===id);draw(record?.roi,v.detections);});
-async function review(change){const verdict=change?(current.verdict==='OK'?'DEFECTO':'OK'):current.verdict;await api('/review/'+current.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({verdict})});current=null;await refresh();el('notice').textContent='Decisión del inspector guardada: '+verdict+'.';}
-el('confirm').onclick=()=>task(()=>review(false));el('correct').onclick=()=>task(()=>review(true));
-task(()=>sample('buenos'));
-</script></body></html>
+  <section id="demo" class="settings" aria-labelledby="demo-title" hidden>
+    <h2 id="demo-title">Demostración y pruebas</h2>
+    <p>Las pruebas se guardan en un historial separado. Puede usar la misma fotografía para comparar los modos B y C.</p>
+    <label>Muestra <select id="sample">
+      <option value="">Elija una muestra</option><option value="buenos">Buenos</option><option value="abolladura">Abolladura</option>
+      <option value="desfase">Desfase</option><option value="desbarbado">Mal desbarbado</option>
+    </select></label>
+    <label>Modalidad <select id="mode"><option value="b">B · Localización</option><option value="c">C · Experimental</option></select></label>
+  </section>
+
+  <div class="grid" id="mesa">
+    <section class="viewer" aria-label="Fotografía de inspección">
+      <div class="screenbar"><span>▣ &nbsp; Visor de pieza</span><span id="filename"></span></div>
+      <div class="stage">
+        <div id="empty" class="empty"><p>Cargue una imagen para comenzar</p></div>
+        <canvas id="view" aria-label="Imagen de la pieza y región sospechosa" hidden></canvas>
+      </div>
+      <footer>
+        <label class="upload">↑ &nbsp; Cargar imagen<input type="file" id="file" accept="image/*"></label>
+        <button id="capture" type="button" class="choice" hidden>Capturar imagen</button>
+        <button id="new" type="button" class="choice" disabled>Nueva inspección</button>
+      </footer>
+    </section>
+    <section class="right" aria-label="Resultado de inspección">
+      <div id="plate" class="rightTop">
+        <div class="panelhead"><span class="eyebrow">Resultado de inspección</span><span class="statusicon" id="glyph" aria-hidden="true">—</span></div>
+        <output id="result" class="verdict">Pendiente de inspección</output><p class="hint" id="hint">Cargue una imagen para comenzar.</p>
+      </div>
+      <div class="rightBody">
+        <div class="metrics">
+          <div><span class="small">Confianza del modelo</span><strong id="score">—</strong><span class="estimate">Puntuación estimada, sin garantía de exactitud.</span></div>
+          <div><span class="small">Tiempo de análisis</span><strong id="latency">—</strong></div>
+        </div>
+        <div class="actions"><button type="button" class="primary" id="run" disabled>Inspeccionar</button></div>
+        <div class="review">
+          <p class="small">Decisión del inspector</p>
+          <div class="buttons"><button type="button" class="outline" id="confirm" disabled>Confirmar resultado</button><button type="button" class="outline" id="correct" disabled>Corregir resultado</button></div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <p id="notice" role="status" class="notice"></p>
+  <section id="registro" class="history" aria-labelledby="history-title" hidden>
+    <div class="panelhead"><h2 id="history-title">Historial de inspección</h2><button id="reload" type="button" class="light" disabled>Actualizar</button></div>
+    <div class="table"><table>
+      <thead><tr><th>Fecha y hora</th><th>Inspección</th><th>Resultado del modelo</th><th id="history-mode" hidden>Modalidad</th><th>Decisión final</th><th>Revisión</th><th>Tiempo de análisis</th></tr></thead>
+      <tbody id="history"></tbody>
+    </table></div>
+  </section>
+
+  <section id="training" class="training" aria-labelledby="training-title" hidden>
+    <h2 id="training-title">Capacitación</h2>
+    <p>Guía de 2 minutos y práctica sin registro operativo.</p>
+    <p id="progress-text" class="small"></p>
+    <progress id="training-progress" aria-label="Progreso de capacitación" max="8" value="1"></progress>
+    <div id="training-step" aria-live="polite"><h3 id="step-title"></h3><p id="step-text"></p></div>
+    <div class="training-controls">
+      <button type="button" id="step-back" class="light">Regresar</button>
+      <button type="button" id="step-next" class="primary">Avanzar</button>
+      <button type="button" id="narrate" class="light" hidden>Escuchar este paso</button>
+    </div>
+    <section id="practice" class="practice" hidden aria-labelledby="practice-title">
+      <h3 id="practice-title" tabindex="-1">Práctica guiada · Simulación</h3>
+      <p>Observe las fotografías reales verificadas y elija una decisión. Esta práctica muestra la respuesta de referencia sin ejecutar el modelo ni guardar registros.</p>
+      <div class="training-controls"><button type="button" class="light" data-practice="0">Pieza 1</button><button type="button" class="light" data-practice="1">Pieza 2</button></div>
+      <img id="practice-image" alt="Fotografía de pieza para practicar" hidden>
+      <div class="training-controls" id="practice-choices" hidden>
+        <button type="button" class="light" data-answer="OK">OK</button><button type="button" class="light" data-answer="DEFECTO">DEFECTO</button>
+      </div>
+      <p id="practice-feedback" role="status"></p>
+    </section>
+  </section>
+
+  <footer class="bottom"><span class="small">SOPA / Key Institute</span><span class="small">PC12 · Inyectado</span></footer>
+</main>
+<dialog id="login">
+  <form id="auth">
+    <span class="eyebrow">Estación PC12</span><h2>Acceso del inspector</h2>
+    <label>Usuario<input id="user" required autocomplete="username"></label>
+    <label>Contraseña<input id="pass" required type="password" autocomplete="current-password"></label>
+    <p id="status" class="notice error" role="status"></p>
+    <div class="buttons"><button type="button" class="light" id="cancel">Cerrar</button><button id="connect" class="primary">Conectar</button></div>
+  </form>
+</dialog>
+<dialog id="camera" class="camera-dialog">
+  <h2>Capturar imagen</h2>
+  <video id="camera-feed" autoplay muted playsinline aria-label="Vista de la cámara del dispositivo"></video>
+  <p id="camera-status" class="notice" role="status">Solicitando acceso a la cámara del dispositivo…</p>
+  <div class="buttons"><button type="button" class="light" id="camera-close">Cerrar</button><button type="button" class="primary" id="camera-shot" disabled>Tomar foto</button></div>
+</dialog>
+<script src="/operador.js" defer></script>
+</body>
+</html>

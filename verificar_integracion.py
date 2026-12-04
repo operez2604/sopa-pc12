@@ -80,6 +80,29 @@ def test(url, user, password, evidence, retries=45):
                               stroke_width=2,stroke_fill='black',font=ImageFont.load_default(size=16))
                 if evidence:
                     image.save(evidence/f'{mode}_{name}.jpg',quality=94)
+        # La opción de demostración usa los mismos modelos sin tocar el historial operativo.
+        params = {'scope': 'demostracion'}
+        sample = ROOT/'examples'/'buenos.jpg'
+        demo = api.post('/predict', params=params, auth=auth,
+                        files={'file': (sample.name, sample.read_bytes(), 'image/jpeg')})
+        assert demo.status_code == 200 and demo.json()['mode'] == 'b', demo.text
+        demo_id = demo.headers['X-Inspection-ID']
+        default_id = default.headers['X-Inspection-ID']
+        assert demo.json().keys() == default.json().keys()
+        assert demo.json()['verdict'] == default.json()['verdict']
+        operaciones = api.get('/history', auth=auth).json()
+        demostraciones = api.get('/history', params=params, auth=auth).json()
+        assert default_id in {row['id'] for row in operaciones}
+        assert demo_id not in {row['id'] for row in operaciones}
+        assert demo_id in {row['id'] for row in demostraciones}
+        assert default_id not in {row['id'] for row in demostraciones}
+        assert api.put('/review/'+demo_id, json={'verdict': 'OK'}, auth=auth).status_code == 404
+        assert api.put('/review/'+default_id, params=params, json={'verdict': 'OK'}, auth=auth).status_code == 404
+        review = api.put('/review/'+demo_id, params=params, json={'verdict': 'OK'}, auth=auth)
+        assert review.status_code == 200 and review.json() == {'id': demo_id, 'qa': 'OK'}
+        assert any(row['id'] == demo_id and row['qa'] == 'OK'
+                   for row in api.get('/history', params=params, auth=auth).json())
+        print('Historial y revisión de demostración aislados de operación', flush=True)
     if evidence:
         (evidence/'respuestas.json').write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf-8')
     for r in results:
